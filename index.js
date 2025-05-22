@@ -1,9 +1,8 @@
-// 3rd code for fixing my recipe //
 const express = require('express');
 const cors = require('cors');
 console.log("SERVER STARTUP: Index.js version 5.0 is now running!");
 require('dotenv').config();
-const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb'); // Ensure ObjectId is destructured here
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb'); 
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -29,15 +28,14 @@ async function run() {
         //  database names and collections names //
         const recipebookDatabase = client.db("recipebook");
         const recipesCollection = recipebookDatabase.collection("recipes");
-        const usersCollection = recipebookDatabase.collection("users"); // Not currently used, but good to have.
-
+        const usersCollection = recipebookDatabase.collection("users"); 
 
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
 
-        // --- API Endpoints (ORDER MATTERS!) ---
 
-        // 1. Add a new recipe (POST /recipes)
+
+        //  Add a new recipe 
         app.post('/recipes', async (req, res) => {
             try {
                 const recipe = req.body;
@@ -53,7 +51,7 @@ async function run() {
             }
         });
 
-        // 2. Fetch all recipes (GET /recipes)
+        //  Fetch all recipes 
         app.get('/recipes', async (req, res) => {
             try {
                 const cursor = recipesCollection.find({});
@@ -65,7 +63,7 @@ async function run() {
             }
         });
 
-        // 3. Fetch Top 6 Recipes by Likes (GET /recipes/top)
+        //  Fetch Top 6 Recipes by Likes 
         app.get('/recipes/top', async (req, res) => {
             try {
                 const topRecipes = await recipesCollection.find({})
@@ -79,10 +77,10 @@ async function run() {
             }
         });
 
-        // NEW ORDER: 4. Fetch Recipes by User (GET /recipes/user) - MUST be before /recipes/:id
+        //   Fetch Recipes by User 
         app.get('/recipes/user', async (req, res) => {
             console.log("DEBUG: Entered /recipes/user endpoint. Query email:", req.query.email);
-            const creatorEmail = req.query.email; // Get email from query parameter
+            const creatorEmail = req.query.email; // email from query parameter
             if (!creatorEmail) {
                 return res.status(400).send({ message: "Creator email is required to fetch user's recipes." });
             }
@@ -97,11 +95,10 @@ async function run() {
             }
         });
 
-        // NEW ORDER: 5. Fetch a Single Recipe by ID (GET /recipes/:id) - This is where your line 240 is/was
-        // This must come AFTER /recipes/user because 'user' would otherwise be interpreted as an ID
+        //   Fetch a Single Recipe by ID  
         app.get('/recipes/:id', async (req, res) => {
             const id = req.params.id;
-            // Add a check to ensure 'id' is a valid ObjectId format before trying to create ObjectId
+  
             if (!ObjectId.isValid(id)) {
                 return res.status(400).send({ message: "Invalid recipe ID format." });
             }
@@ -119,7 +116,7 @@ async function run() {
             }
         });
 
-        // 6. Update a Recipe (PUT /recipes/:id)
+        //  Update a Recipe 
         app.put('/recipes/:id', async (req, res) => {
             const id = req.params.id;
             const updatedRecipe = req.body;
@@ -147,7 +144,7 @@ async function run() {
             }
         });
 
-        // 7. Delete a Recipe (DELETE /recipes/:id)
+        //  Delete a Recipe 
         app.delete('/recipes/:id', async (req, res) => {
             const id = req.params.id;
             if (!ObjectId.isValid(id)) {
@@ -163,7 +160,7 @@ async function run() {
             }
         });
 
-        // 8. Manage Like Counts (PUT /recipes/:id/like)
+        //  Manage Like Counts 
         app.put('/recipes/:id/like', async (req, res) => {
             const id = req.params.id;
             const { userEmail } = req.body;
@@ -195,10 +192,10 @@ async function run() {
         });
 
 
-        // --- End API Endpoints ---
+
 
     } finally {
-        // client.close(); // Keep this commented out for a running server
+        
     }
 }
 run().catch(console.dir);
