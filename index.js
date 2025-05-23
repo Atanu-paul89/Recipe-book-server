@@ -1,6 +1,5 @@
 const express = require('express');
 const cors = require('cors');
-console.log("SERVER STARTUP: Index.js version 5.0 is now running!");
 require('dotenv').config();
 const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
