@@ -2,7 +2,7 @@ const express = require('express');
 const cors = require('cors');
 console.log("SERVER STARTUP: Index.js version 5.0 is now running!");
 require('dotenv').config();
-const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb'); 
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 
 const app = express();
 const port = process.env.PORT || 3000;
@@ -28,7 +28,7 @@ async function run() {
         //  database names and collections names //
         const recipebookDatabase = client.db("recipebook");
         const recipesCollection = recipebookDatabase.collection("recipes");
-        const usersCollection = recipebookDatabase.collection("users"); 
+        const usersCollection = recipebookDatabase.collection("users");
 
         await client.db("admin").command({ ping: 1 });
         console.log("Pinged your deployment. You successfully connected to MongoDB!");
@@ -51,17 +51,28 @@ async function run() {
             }
         });
 
-        //  Fetch all recipes 
+
+        /* fetch all recipes including sorting */
         app.get('/recipes', async (req, res) => {
             try {
-                const cursor = recipesCollection.find({});
+                const { cuisineType } = req.query; 
+
+                let query = {}; 
+
+                if (cuisineType) {
+                    query = { cuisineType: cuisineType };
+                }
+
+                const cursor = recipesCollection.find(query); 
                 const recipes = await cursor.toArray();
                 res.send(recipes);
             } catch (error) {
-                console.error("Error fetching all recipes:", error);
+                console.error("Error fetching recipes with filter:", error); 
                 res.status(500).send({ message: "Failed to fetch recipes." });
             }
         });
+
+
 
         //  Fetch Top 6 Recipes by Likes 
         app.get('/recipes/top', async (req, res) => {
@@ -98,7 +109,7 @@ async function run() {
         //   Fetch a Single Recipe by ID  
         app.get('/recipes/:id', async (req, res) => {
             const id = req.params.id;
-  
+
             if (!ObjectId.isValid(id)) {
                 return res.status(400).send({ message: "Invalid recipe ID format." });
             }
@@ -195,7 +206,7 @@ async function run() {
 
 
     } finally {
-        
+
     }
 }
 run().catch(console.dir);
